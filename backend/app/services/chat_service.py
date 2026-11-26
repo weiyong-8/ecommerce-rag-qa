@@ -30,7 +30,7 @@ SYSTEM_PROMPT = """你是电商平台的智能商品客服助手,请仅根据【
 
 # 检索召回数 / 精排保留数 / 携带的历史轮数
 TOP_K_RECALL = 20
-TOP_K_RERANK = 5
+TOP_K_RERANK = 3
 HISTORY_TURNS = 6
 
 
@@ -88,7 +88,7 @@ async def ask_stream(conversation_id: int, user_id: int, question: str):
             hits = search_similar(q_vec, top_k=TOP_K_RECALL)
         except Exception as e:
             logger.exception("向量检索失败")
-            yield _sse({"type": "error", "message": f"知识库检索失败(请确认 Milvus 已启动): {str(e)[:100]}"})
+            yield _sse({"type": "error", "message": f"知识库检索失败: {str(e)[:100]}"})
             return
         if not hits:
             yield _sse({"type": "error", "message": "知识库为空,请先由管理员上传商品文档"})
@@ -103,7 +103,7 @@ async def ask_stream(conversation_id: int, user_id: int, question: str):
                 "doc_name": c["doc_name"],
                 "chunk_index": c.get("chunk_index"),
                 "headers": c.get("headers", ""),
-                "text": c["text"][:300],
+                "text": c["text"][:160],
                 "score": c.get("score"),
             }
             for i, c in enumerate(chunks)

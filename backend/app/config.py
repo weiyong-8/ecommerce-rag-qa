@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     # ===== Milvus 向量库 =====
     milvus_host: str = "127.0.0.1"
     milvus_port: int = 19530
+    # Milvus Lite 本地文件路径(无 Docker 时自动降级使用;留空则用默认 data/milvus_lite.db)
+    milvus_uri: str = ""
 
     # ===== 大模型(DeepSeek,OpenAI 兼容接口)=====
     deepseek_api_key: str = ""
